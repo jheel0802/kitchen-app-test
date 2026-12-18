@@ -117,3 +117,69 @@ form.addEventListener('submit', (event) => {
 cancelButton.addEventListener('click', resetForm);
 
 render();
+
+// Search: while the box has text, the results replace the current tab.
+// The matching rules live in store.search; this only shows them.
+const searchInput = document.getElementById('search-input');
+const searchPanel = document.getElementById('search-results');
+const searchGroups = document.getElementById('search-groups');
+const searchEmpty = document.getElementById('search-empty');
+const tabBar = document.querySelector('.tabs');
+let currentTab = 'recipes';
+
+function leaveSearch(tab) {
+  currentTab = tab;
+  searchInput.value = '';
+  showSearch();
+}
+
+// submitted: the user pressed Enter/Search, so show results even for an empty box.
+function showSearch(submitted = false) {
+  const query = searchInput.value;
+  const searching = submitted || query.trim() !== '';
+  searchPanel.hidden = !searching;
+  tabBar.hidden = searching;
+  if (!searching) {
+    showTab(currentTab);
+    return;
+  }
+  for (const panel of document.querySelectorAll('.tab-panel')) panel.hidden = true;
+
+  const result = store.search(query);
+  const groups = [
+    { heading: 'Recipes', tab: 'recipes', items: result.recipes, label: (r) => r.title,
+      open: (r) => { leaveSearch('recipes'); startEdit(r); } },
+    { heading: 'Pantry', tab: 'pantry', items: result.pantry, label: (i) => i.quantity ? `${i.name} · ${i.quantity}` : i.name,
+      open: () => leaveSearch('pantry') },
+    { heading: 'Shopping', tab: 'shopping', items: result.shopping, label: (i) => i.quantity ? `${i.name} · ${i.quantity}` : i.name,
+      open: () => leaveSearch('shopping') },
+  ];
+  searchGroups.replaceChildren(...groups.filter((g) => g.items.length).map((g) => {
+    const wrap = document.createElement('div');
+    const h = document.createElement('h3');
+    h.textContent = g.heading;
+    const ul = document.createElement('ul');
+    ul.className = 'list';
+    ul.append(...g.items.map((item) => {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'result';
+      button.textContent = g.label(item);
+      button.addEventListener('click', () => g.open(item));
+      li.append(button);
+      return li;
+    }));
+    wrap.append(h, ul);
+    return wrap;
+  }));
+  searchEmpty.textContent = result.message ?? '';
+  searchEmpty.hidden = !result.message;
+}
+
+for (const tab of tabs) tab.addEventListener('click', () => { currentTab = tab.dataset.tab; });
+searchInput.addEventListener('input', () => showSearch());
+document.getElementById('search-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  showSearch(true);
+});

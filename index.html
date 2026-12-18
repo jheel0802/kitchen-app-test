@@ -9,6 +9,11 @@
 <body>
   <header>
     <h1>Kitchen</h1>
+    <form id="search-form" class="search" role="search" novalidate>
+      <label>Search
+        <input id="search-input" type="search" enterkeyhint="search" placeholder="Recipes, pantry, shopping" autocomplete="off">
+      </label>
+    </form>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="recipes" aria-selected="true">Recipes</button>
       <button type="button" role="tab" data-tab="pantry" aria-selected="false">Pantry</button>
@@ -16,6 +21,12 @@
     </nav>
   </header>
   <main>
+    <section id="search-results" aria-labelledby="search-heading" hidden>
+      <h2 id="search-heading">Search results</h2>
+      <div id="search-groups"></div>
+      <p id="search-empty" class="muted" hidden>No results found</p>
+    </section>
+
     <section id="recipes" class="tab-panel" aria-labelledby="recipes-heading">
       <h2 id="recipes-heading">Recipes</h2>
 

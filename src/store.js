@@ -53,5 +53,20 @@ export function createStore(storage) {
     return shopping.remove(id, () => true);
   }
 
-  return { recipes, pantry, shopping, moveToPantry };
+  // Search recipe titles and item names only, ignoring case, matching part of a name.
+  // An empty query finds nothing.
+  function search(query) {
+    const q = String(query ?? '').trim().toLowerCase();
+    const find = (collection, field) =>
+      q ? collection.list().filter((x) => String(x[field] ?? '').toLowerCase().includes(q)) : [];
+    const result = {
+      recipes: find(recipes, 'title'),
+      pantry: find(pantry, 'name'),
+      shopping: find(shopping, 'name'),
+    };
+    const total = result.recipes.length + result.pantry.length + result.shopping.length;
+    return { ...result, message: total ? null : 'No results found' };
+  }
+
+  return { recipes, pantry, shopping, moveToPantry, search };
 }
