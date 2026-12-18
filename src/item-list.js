@@ -1,7 +1,9 @@
 // A name + quantity list screen (pantry now, shopping later).
 // The rules come from the collection; this only shows them.
 
-export function mountItemList(section, collection, { label }) {
+// action (optional): an extra button per item, e.g. { label: 'Bought', run(item) }.
+// run returns a result like the collection's; its error is shown unless cancelled.
+export function mountItemList(section, collection, { label, action }) {
   section.innerHTML = `
     <form class="item-form" novalidate>
       <input type="hidden" name="id">
@@ -78,6 +80,18 @@ export function mountItemList(section, collection, { label }) {
 
       const buttons = document.createElement('div');
       buttons.className = 'actions';
+      if (action) {
+        const extra = document.createElement('button');
+        extra.type = 'button';
+        extra.textContent = action.label;
+        extra.addEventListener('click', () => {
+          const result = action.run(item);
+          if (result.ok && form.elements.id.value === item.id) resetForm();
+          if (!result.ok && !result.cancelled) showError(result.error);
+          render();
+        });
+        buttons.append(extra);
+      }
       buttons.append(edit, del);
       li.append(text, buttons);
       return li;
@@ -118,4 +132,5 @@ export function mountItemList(section, collection, { label }) {
 
   cancelButton.addEventListener('click', resetForm);
   render();
+  return { render };
 }

@@ -30,5 +30,28 @@ export function createStore(storage) {
   const pantry = itemList('kitchen.pantry');
   const shopping = itemList('kitchen.shopping');
 
-  return { recipes, pantry, shopping };
+  // Bought: move a shopping item into the pantry. If the pantry already has
+  // that name, ask before changing its quantity; cancelling changes nothing.
+  function moveToPantry(id, confirm) {
+    const item = shopping.get(id);
+    if (!item) return { ok: false, error: 'That item no longer exists.' };
+
+    const added = pantry.add({ name: item.name, quantity: item.quantity });
+    if (!added.ok) {
+      if (!added.existing) return added;
+      const { existing } = added;
+      if (item.quantity && item.quantity !== existing.quantity) {
+        const current = existing.quantity ? ` (${existing.quantity})` : '';
+        const ask = `${existing.name} is already in the pantry${current}. Change its quantity to ${item.quantity}?`;
+        if (!confirm(ask)) return { ok: false, error: 'Cancelled.', cancelled: true };
+        const updated = pantry.update(existing.id, { quantity: item.quantity });
+        if (!updated.ok) return updated;
+      }
+    }
+
+    // Nothing is lost here (the item now lives in the pantry), so no delete prompt.
+    return shopping.remove(id, () => true);
+  }
+
+  return { recipes, pantry, shopping, moveToPantry };
 }

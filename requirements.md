@@ -45,5 +45,12 @@ Once the app has been opened online at least once, every feature works with no c
 - **Should work:** Turn on airplane mode, open the app from the home screen, add a recipe, and close the app. Reopen it, still offline, and the recipe is there.
 - **Wrong input:** Open the app offline after a new version has been published. The current version keeps working with no error and no data loss, and the update installs on the next online visit.
 
+## 7. Move bought items to the pantry
+Each shopping item has a **Bought** button. It moves the item from the shopping list to the pantry list, keeping its name and quantity. No prompt is needed when nothing is overwritten, because nothing is lost.
+- **Should work:** Add "Milk, 1 L" to the shopping list and tap Bought. "Milk" leaves the shopping list and the pantry list shows "Milk, 1 L". This still holds after reopening the app.
+- **Should work:** Tap Bought on "Salt" with no quantity while "Salt, 500 g" is in the pantry. "Salt" leaves the shopping list and the pantry keeps "Salt, 500 g". There is no prompt.
+- **Wrong input:** Tap Bought on "milk, 1 L" while "Milk, 2 L" is in the pantry. The app does not add a duplicate. It asks "Milk is already in the pantry (2 L). Change its quantity to 1 L?". If confirmed, the pantry shows "Milk, 1 L" and "milk" leaves the shopping list.
+- **Wrong input:** Same as above, but cancel the prompt. Nothing changes on either list.
+
 ## Later
 - Search recipe ingredients too, so searching "eggs" finds recipes that use eggs.
