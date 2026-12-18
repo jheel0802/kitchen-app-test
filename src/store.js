@@ -14,5 +14,17 @@ export function createStore(storage) {
     },
   });
 
-  return { recipes };
+  const pantry = createCollection({
+    storage,
+    key: 'kitchen.pantry',
+    field: 'name',
+    fields: ['name', 'quantity'],
+    messages: {
+      empty: 'A name is needed.',
+      duplicate: 'An item with that name already exists.',
+      notFound: 'That item no longer exists.',
+    },
+  });
+
+  return { recipes, pantry };
 }

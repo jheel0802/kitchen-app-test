@@ -7,9 +7,15 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header><h1>Kitchen</h1></header>
+  <header>
+    <h1>Kitchen</h1>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="recipes" aria-selected="true">Recipes</button>
+      <button type="button" role="tab" data-tab="pantry" aria-selected="false">Pantry</button>
+    </nav>
+  </header>
   <main>
-    <section id="recipes" aria-labelledby="recipes-heading">
+    <section id="recipes" class="tab-panel" aria-labelledby="recipes-heading">
       <h2 id="recipes-heading">Recipes</h2>
 
       <form id="recipe-form" novalidate>
@@ -28,6 +34,11 @@
 
       <ul id="recipe-list" class="list"></ul>
       <p id="recipe-empty" class="muted">No recipes yet.</p>
+    </section>
+
+    <section id="pantry" class="tab-panel" aria-labelledby="pantry-heading" hidden>
+      <h2 id="pantry-heading">Pantry</h2>
+      <div id="pantry-list"></div>
     </section>
   </main>
   <script type="module" src="./src/app.js"></script>

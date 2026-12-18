@@ -1,7 +1,18 @@
 // Connects the page to the store. All rules live in the store.
 import { createStore } from './store.js';
+import { mountItemList } from './item-list.js';
 
 const store = createStore(window.localStorage);
+
+// Tabs
+const tabs = document.querySelectorAll('[data-tab]');
+function showTab(name) {
+  for (const tab of tabs) tab.setAttribute('aria-selected', String(tab.dataset.tab === name));
+  for (const panel of document.querySelectorAll('.tab-panel')) panel.hidden = panel.id !== name;
+}
+for (const tab of tabs) tab.addEventListener('click', () => showTab(tab.dataset.tab));
+
+mountItemList(document.getElementById('pantry-list'), store.pantry, { label: 'pantry' });
 
 const form = document.getElementById('recipe-form');
 const errorBox = document.getElementById('recipe-error');

@@ -39,3 +39,6 @@ button.danger { color: var(--danger); }
   padding: 0.75rem 0; border-top: 1px solid var(--line);
 }
 .detail { margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.9rem; }
+.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
