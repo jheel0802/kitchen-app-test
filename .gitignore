@@ -1,0 +1,11 @@
+# Keys and passwords never go on GitHub
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+
+# Files your computer makes
+.DS_Store
+Thumbs.db
+node_modules/
