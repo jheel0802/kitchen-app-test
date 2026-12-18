@@ -8,6 +8,9 @@ export const MAX_SIDE = 1024;
 // Looking at a photo of a full shelf takes Gemini longer than a chat message,
 // so a scan gets its own, longer limit.
 export const SCAN_TIMEOUT_MS = 90000;
+// Listing what is on a shelf needs little reasoning, and Gemini's thinking is most
+// of the wait, so scans ask for less of it.
+export const LOW_THINKING = { thinkingLevel: 'low' };
 const MAX_ITEMS = 60;
 
 // The size to shrink a photo to: longest side at most `max`, same shape, never bigger.
@@ -175,25 +178,36 @@ export function createScanner({ store, settings, fetch = globalThis.fetch.bind(g
 
     const timeout = new AbortController();
     const timer = setTimeout(() => timeout.abort(), timeoutMs);
+    const ask = (thinking) => fetch(`${API}${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: photo.mimeType || 'image/jpeg', data: photo.data } },
+            { text: `List the food in this photo.\nPantry names: ${pantryNames.length ? pantryNames.join(', ') : '(the pantry is empty)'}` },
+          ],
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: RESPONSE_SCHEMA,
+          ...(thinking ? { thinkingConfig: LOW_THINKING } : {}),
+        },
+      }),
+      signal: timeout.signal,
+    });
+
     try {
       let response;
       try {
-        response = await fetch(`${API}${encodeURIComponent(model)}:generateContent`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM }] },
-            contents: [{
-              role: 'user',
-              parts: [
-                { inlineData: { mimeType: photo.mimeType || 'image/jpeg', data: photo.data } },
-                { text: `List the food in this photo.\nPantry names: ${pantryNames.length ? pantryNames.join(', ') : '(the pantry is empty)'}` },
-              ],
-            }],
-            generationConfig: { responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
-          }),
-          signal: timeout.signal,
-        });
+        response = await ask(true);
+        // A model without this thinking setting refuses it; ask once more without it.
+        if (response.status === 400) {
+          const reason = await reasonFrom(response.clone());
+          if (/think/i.test(reason)) response = await ask(false);
+        }
       } catch {
         if (timeout.signal.aborted) return { error: 'Gemini took too long to answer. Nothing was changed. Try again.' };
         return { error: 'Scanning needs an internet connection. The rest of the app works offline.' };
