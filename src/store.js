@@ -14,9 +14,10 @@ export function createStore(storage) {
     },
   });
 
-  const pantry = createCollection({
+  // Pantry and shopping are both name + quantity lists with the same rules.
+  const itemList = (key) => createCollection({
     storage,
-    key: 'kitchen.pantry',
+    key,
     field: 'name',
     fields: ['name', 'quantity'],
     messages: {
@@ -26,5 +27,8 @@ export function createStore(storage) {
     },
   });
 
-  return { recipes, pantry };
+  const pantry = itemList('kitchen.pantry');
+  const shopping = itemList('kitchen.shopping');
+
+  return { recipes, pantry, shopping };
 }

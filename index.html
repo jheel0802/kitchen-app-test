@@ -12,6 +12,7 @@
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="recipes" aria-selected="true">Recipes</button>
       <button type="button" role="tab" data-tab="pantry" aria-selected="false">Pantry</button>
+      <button type="button" role="tab" data-tab="shopping" aria-selected="false">Shopping</button>
     </nav>
   </header>
   <main>
@@ -39,6 +40,11 @@
     <section id="pantry" class="tab-panel" aria-labelledby="pantry-heading" hidden>
       <h2 id="pantry-heading">Pantry</h2>
       <div id="pantry-list"></div>
+    </section>
+
+    <section id="shopping" class="tab-panel" aria-labelledby="shopping-heading" hidden>
+      <h2 id="shopping-heading">Shopping</h2>
+      <div id="shopping-list"></div>
     </section>
   </main>
   <script type="module" src="./src/app.js"></script>

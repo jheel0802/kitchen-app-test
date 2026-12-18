@@ -13,6 +13,7 @@ function showTab(name) {
 for (const tab of tabs) tab.addEventListener('click', () => showTab(tab.dataset.tab));
 
 mountItemList(document.getElementById('pantry-list'), store.pantry, { label: 'pantry' });
+mountItemList(document.getElementById('shopping-list'), store.shopping, { label: 'shopping' });
 
 const form = document.getElementById('recipe-form');
 const errorBox = document.getElementById('recipe-error');
