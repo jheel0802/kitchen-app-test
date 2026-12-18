@@ -247,3 +247,8 @@ importFile.addEventListener('change', async () => {
   shoppingList.render();
   showBackupMessage('Backup imported.');
 });
+
+// Works offline (requirements.md §6): the service worker keeps a copy of the app.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
