@@ -1,6 +1,7 @@
 // Connects the page to the store. All rules live in the store.
 import { createStore } from './store.js';
 import { mountItemList } from './item-list.js';
+import { createAssistant, createSettings, DEFAULT_MODEL } from './assistant.js';
 
 const store = createStore(window.localStorage);
 
@@ -306,3 +307,114 @@ document.getElementById('shopping-copy').addEventListener('click', async () => {
   if (await copyText(result.text)) showShareMessage('Copied');
   else showShareMessage("Couldn't copy the list. Try Download instead.", true);
 });
+
+// AI assistant (requirements.md §9). Gemini picks the tools; the math and the
+// approval rules live in assistant.js. The key stays in this browser's storage.
+const settings = createSettings(window.localStorage);
+const assistant = createAssistant({ store, settings });
+const chatForm = document.getElementById('chat-form');
+const chatLog = document.getElementById('chat-log');
+const chatError = document.getElementById('chat-error');
+const chatSend = document.getElementById('chat-send');
+const approval = document.getElementById('approval');
+const approvalList = document.getElementById('approval-list');
+let proposal = null;
+
+function showChatError(message) {
+  chatError.textContent = message ?? '';
+  chatError.hidden = !message;
+}
+
+function addChat(who, text) {
+  const li = document.createElement('li');
+  li.className = who;
+  li.textContent = text;
+  chatLog.append(li);
+  li.scrollIntoView({ block: 'nearest' });
+  return li;
+}
+
+function showApproval(next) {
+  proposal = next;
+  approval.hidden = !next;
+  chatSend.disabled = Boolean(next);
+  approvalList.replaceChildren(...(next?.changes ?? []).map((c) => {
+    const li = document.createElement('li');
+    li.textContent = `${c.name}: ${c.from} → ${c.to}`;
+    return li;
+  }));
+  if (next) approval.scrollIntoView({ block: 'nearest' });
+}
+
+chatForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (proposal) return; // approve or cancel first
+  const message = chatForm.elements.message.value.trim();
+  showChatError('');
+  if (!message) return showChatError('Type what you cooked first.');
+  addChat('user', message);
+  chatForm.elements.message.value = '';
+  chatSend.disabled = true;
+  const waiting = addChat('assistant muted', 'Thinking…');
+  const turn = await assistant.send(message);
+  waiting.remove();
+  chatSend.disabled = false;
+  if (turn.error) {
+    showChatError(turn.error);
+    return;
+  }
+  if (turn.reply) addChat('assistant', turn.reply);
+  showApproval(turn.proposal);
+});
+
+document.getElementById('approval-approve').addEventListener('click', () => {
+  const result = assistant.approve(proposal);
+  showApproval(null);
+  if (!result.ok) return showChatError(result.error);
+  pantryList.render();
+  addChat('assistant muted', 'Pantry updated.');
+});
+
+document.getElementById('approval-cancel').addEventListener('click', () => {
+  assistant.cancel(proposal);
+  showApproval(null);
+  addChat('assistant muted', 'Cancelled. Nothing was changed.');
+});
+
+document.getElementById('chat-clear').addEventListener('click', () => {
+  assistant.reset();
+  showApproval(null);
+  showChatError('');
+  chatLog.replaceChildren();
+});
+
+// Settings: the Gemini key and model, saved in this browser only.
+const settingsForm = document.getElementById('settings-form');
+const settingsMessage = document.getElementById('settings-message');
+
+function showSettings(message = '') {
+  settingsForm.elements.key.value = '';
+  settingsForm.elements.key.placeholder = settings.getKey() ? 'A key is saved' : 'Paste your key';
+  settingsForm.elements.model.value = settings.getModel();
+  settingsForm.elements.model.placeholder = DEFAULT_MODEL;
+  document.getElementById('settings-remove-key').hidden = !settings.getKey();
+  settingsMessage.textContent = message;
+  settingsMessage.className = 'muted';
+  settingsMessage.hidden = !message;
+}
+
+settingsForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const key = settingsForm.elements.key.value.trim();
+  if (key) settings.setKey(key);
+  settings.setModel(settingsForm.elements.model.value);
+  showSettings('Settings saved in this browser.');
+});
+
+document.getElementById('settings-remove-key').addEventListener('click', () => {
+  if (!window.confirm('Remove the Gemini key from this browser?')) return;
+  settings.clearKey();
+  showSettings('Key removed.');
+});
+
+showSettings();

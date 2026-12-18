@@ -59,5 +59,14 @@ The shopping list has a **Download** button that saves it as a text file and a *
 - **Wrong input:** Tap Download or Copy while the shopping list is empty. Nothing is saved or copied, and the app says the shopping list is empty.
 - **Wrong input:** Tap Copy when the browser does not allow clipboard access. The app says it couldn't copy and suggests Download instead. The list is unchanged.
 
+## 9. AI assistant
+An **Assistant** chat where the user can say what they cooked, such as "I made Pancakes", and Gemini works out what to take out of the pantry. Gemini only reads the recipe and asks the user questions; **the app does all the math**. Gemini can use two tools:
+- **get_recipe(title)**: the app returns the recipe's title, servings and ingredients, or says there is no recipe with that title.
+- **propose_pantry_use(items, recipe_title, servings_cooked)**: Gemini sends each ingredient used as name, amount and unit, and the recipe title when servings differ. The app matches names to the pantry (ignoring upper and lower case), scales by servings cooked, subtracts, and returns what it could not work out (not in the pantry, no amount, or units that don't match) so Gemini can ask the user.
+
+The app shows every change on an **approval screen**, such as "Eggs: 6 → 4", and nothing is saved until the user taps Approve. Cancel changes nothing. The Gemini key (and the model to use) is entered in **Settings**, kept only in this browser, never written to a file, and never included in a backup. Without a key, or offline, the Assistant says it needs one and the rest of the app works as before.
+- **Should work:** With "Pancakes" using "2 eggs, 200 g flour" and the pantry holding "Eggs, 6" and "Flour, 1 kg", say "I made pancakes". The approval screen shows "Eggs: 6 → 4" and "Flour: 1 kg → 800 g". Tap Approve, and the pantry shows "Eggs, 4" and "Flour, 800 g", still there after reopening the app.
+- **Wrong input:** Say "I made pancakes" when the recipe's ingredients give no amount for flour. The app does not guess or change anything. Gemini asks how much flour was used, and the approval screen appears only after the user answers.
+
 ## Later
 - Search recipe ingredients too, so searching "eggs" finds recipes that use eggs.

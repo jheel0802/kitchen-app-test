@@ -24,6 +24,7 @@
       <button type="button" role="tab" data-tab="recipes" aria-selected="true">Recipes</button>
       <button type="button" role="tab" data-tab="pantry" aria-selected="false">Pantry</button>
       <button type="button" role="tab" data-tab="shopping" aria-selected="false">Shopping</button>
+      <button type="button" role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
     </nav>
   </header>
   <main>
@@ -68,6 +69,45 @@
       </div>
       <p id="shopping-share-message" role="status" hidden></p>
     </section>
+
+    <section id="assistant" class="tab-panel" aria-labelledby="assistant-heading" hidden>
+      <h2 id="assistant-heading">Assistant</h2>
+      <p class="muted">Tell it what you cooked, like "I made Pancakes". It works out what to take out of the pantry, and nothing changes until you approve.</p>
+      <ol id="chat-log" class="chat" aria-live="polite"></ol>
+
+      <div id="approval" class="approval" role="dialog" aria-labelledby="approval-heading" hidden>
+        <h3 id="approval-heading">Update the pantry?</h3>
+        <ul id="approval-list" class="list"></ul>
+        <div class="actions">
+          <button type="button" id="approval-approve" class="primary">Approve</button>
+          <button type="button" id="approval-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <form id="chat-form" novalidate>
+        <label>Message <input name="message" autocomplete="off" enterkeyhint="send" placeholder="I made Pancakes"></label>
+        <p id="chat-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" id="chat-send">Send</button>
+          <button type="button" id="chat-clear">New chat</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="settings" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Settings</h2>
+      <form id="settings-form" novalidate>
+        <label>Gemini API key <input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+        <label>Gemini model <input name="model" autocomplete="off" spellcheck="false"></label>
+        <p class="muted">The key is kept only in this browser. It is never saved to a file or included in a backup.</p>
+        <div class="actions">
+          <button type="submit">Save</button>
+          <button type="button" id="settings-remove-key" class="danger">Remove key</button>
+        </div>
+        <p id="settings-message" role="status" hidden></p>
+      </form>
+    </section>
+
     <section id="backup" aria-labelledby="backup-heading">
       <h2 id="backup-heading">Backup</h2>
       <p class="muted">Export saves all recipes, pantry and shopping items to one file. Import replaces all data with a backup file.</p>

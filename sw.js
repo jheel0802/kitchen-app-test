@@ -4,7 +4,7 @@
 // When you change any file in FILES, bump VERSION (CLAUDE.md rule 7).
 // The new version installs on the next online visit, and the old copy
 // is removed only after the new one is fully saved.
-const VERSION = 'kitchen-v2';
+const VERSION = 'kitchen-v3';
 
 const FILES = [
   './',
@@ -15,6 +15,7 @@ const FILES = [
   './src/store.js',
   './src/collection.js',
   './src/item-list.js',
+  './src/assistant.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

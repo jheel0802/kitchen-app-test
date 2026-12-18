@@ -40,6 +40,12 @@ export function createCollection({ storage, key, field, fields, messages }) {
       return item ? { ...item } : undefined;
     },
 
+    // Finds an entry by name with the same rule as the duplicate check (ignoring case).
+    find: (name) => {
+      const item = findByName(name);
+      return item ? { ...item } : undefined;
+    },
+
     add(input = {}) {
       const data = clean(input);
       if (!data[field]) return fail(messages.empty);
