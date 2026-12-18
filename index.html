@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kitchen</title>
+  <meta name="description" content="Recipes and a pantry list that stay on your device.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2f6b4f">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Kitchen</h1>
+    <nav aria-label="Sections">
+      <button type="button" data-view="recipes" aria-current="page">Recipes</button>
+      <button type="button" data-view="pantry">Pantry</button>
+      <button type="button" data-view="assistant">Assistant</button>
+      <button type="button" data-view="backup">Backup</button>
+      <button type="button" data-view="settings">Settings</button>
+    </nav>
+    <input id="search" type="search" placeholder="Search recipes and pantry" aria-label="Search recipes and pantry" autocomplete="off">
+  </header>
+
+  <p id="message" role="status" hidden></p>
+
+  <main>
+    <section id="view-recipes" data-view-panel="recipes">
+      <div class="row">
+        <h2>Recipes</h2>
+        <button type="button" id="add-recipe">Add recipe</button>
+      </div>
+      <ul id="recipe-list" class="list"></ul>
+      <article id="recipe-detail" class="card" hidden></article>
+      <form id="recipe-form" class="card" hidden novalidate>
+        <h3 id="recipe-form-title">Add recipe</h3>
+        <label>Title <input name="title" maxlength="120" autocomplete="off"></label>
+        <label>Servings <input name="servings" inputmode="numeric" value="2"></label>
+        <label>Ingredients, one per line
+          <textarea name="ingredients" rows="5" placeholder="200 g pasta&#10;2 tbsp pesto&#10;salt"></textarea>
+        </label>
+        <label>Steps <textarea name="steps" rows="5"></textarea></label>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" class="secondary" data-action="cancel-recipe">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-pantry" data-view-panel="pantry" hidden>
+      <h2>Pantry</h2>
+      <form id="pantry-form" class="card" novalidate>
+        <div class="fields">
+          <label>Item <input name="name" autocomplete="off"></label>
+          <label>Amount <input name="amount" inputmode="decimal"></label>
+          <label>Unit <input name="unit" placeholder="g, ml, pieces" autocomplete="off"></label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="pantry-save">Add</button>
+          <button type="button" class="secondary" data-action="cancel-pantry" hidden>Cancel</button>
+        </div>
+      </form>
+      <ul id="pantry-list" class="list"></ul>
+    </section>
+
+    <section id="view-assistant" data-view-panel="assistant" hidden>
+      <h2>Assistant</h2>
+      <form id="assistant-form" class="card" novalidate>
+        <label>Tell the assistant what happened
+          <textarea name="text" rows="3" placeholder="I just cooked the pesto pasta for 2"></textarea>
+        </label>
+        <label>Or add a photo of your pantry or fridge
+          <input type="file" name="photo" accept="image/*" capture="environment">
+        </label>
+        <div class="form-actions"><button type="submit">Send</button></div>
+      </form>
+      <p id="assistant-answer" class="card" hidden></p>
+      <div id="proposals"></div>
+      <p class="muted">Gemini sees what you type here, any photo you add, and the names of the recipes and pantry items it looks up. Use sample data, and photos with nothing personal in them. Nothing changes until you approve it.</p>
+    </section>
+
+    <section id="view-backup" data-view-panel="backup" hidden>
+      <h2>Backup</h2>
+      <div class="card">
+        <p>Save a copy of your recipes and pantry as a file. Do this before installing any update.</p>
+        <button type="button" id="export">Export backup</button>
+      </div>
+      <div class="card">
+        <label>Import a backup file <input type="file" id="import" accept="application/json,.json"></label>
+        <p class="muted">Importing replaces everything in the app now.</p>
+      </div>
+      <div class="card">
+        <button type="button" id="clear-all" class="danger">Delete all data</button>
+      </div>
+    </section>
+
+    <section id="view-settings" data-view-panel="settings" hidden>
+      <h2>Settings</h2>
+      <form id="key-form" class="card" novalidate>
+        <label>Gemini API key <input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+        <p class="muted" id="key-status">No key saved.</p>
+        <div class="form-actions">
+          <button type="submit">Save key</button>
+          <button type="button" class="secondary" id="remove-key">Remove key</button>
+        </div>
+        <p class="muted">Get a free key at Google AI Studio, with no billing attached. It stays in this browser only and is never saved to a file or a backup. Don't save it on a shared computer.</p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
