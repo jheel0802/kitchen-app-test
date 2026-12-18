@@ -224,3 +224,44 @@ test('✓ assistant: the key stays in this browser only; it is sent only to Gemi
   assert.equal(settings.getKey(), '');
   assert.ok(![...Array(storage.length).keys()].some((i) => storage.getItem(storage.key(i)).includes('SECRET-KEY-123')));
 });
+
+test('✗ assistant: when Gemini takes too long it stops waiting, says so, and changes nothing', async () => {
+  // Never answers, but stops when the app gives up, like a real fetch.
+  const hang = (url, init) => new Promise((resolve, reject) => {
+    init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+  });
+  const { createAssistant, createSettings } = await import('../src/assistant.js');
+  const storage = new MemoryStorage();
+  const store = await openApp(storage);
+  const settings = createSettings(storage);
+  settings.setKey('test-key');
+  seed(store);
+  const before = pantryView(store);
+  const assistant = createAssistant({ store, settings, fetch: hang, timeoutMs: 50 });
+
+  const started = Date.now();
+  const turn = await assistant.send('I made pancakes');
+  assert.ok(Date.now() - started < 2000, 'gives up instead of waiting forever');
+  assert.match(turn.error, /too long/i);
+  assert.equal(turn.proposal, null);
+  assert.deepEqual(pantryView(store), before);
+});
+
+test('✗ assistant: an unexpected tool call from Gemini gives an error message instead of getting stuck', async () => {
+  const fetch = fakeGemini([
+    [call('propose_pantry_use', { items: [{ name: 'Eggs', amount: 2, unit: 5 }] })],
+    [say('Please check.')],
+  ]);
+  const { store, assistant } = await openAssistant(new MemoryStorage(), fetch);
+  seed(store);
+  const turn = await assistant.send('I used 2 eggs');
+  assert.ok(turn.error || turn.reply !== undefined, 'send always finishes with a reply or an error');
+});
+
+test('✗ assistant: Gemini refusing the request shows its reason, not a key error', async () => {
+  const fetch = async () => new Response(JSON.stringify({ error: { message: 'Invalid value at contents[0]' } }), { status: 400 });
+  const { assistant } = await openAssistant(new MemoryStorage(), fetch);
+  const turn = await assistant.send('hello');
+  assert.match(turn.error, /Invalid value at contents\[0\]/);
+  assert.doesNotMatch(turn.error, /key/i);
+});

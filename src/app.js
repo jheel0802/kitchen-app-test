@@ -356,9 +356,15 @@ chatForm.addEventListener('submit', async (event) => {
   chatForm.elements.message.value = '';
   chatSend.disabled = true;
   const waiting = addChat('assistant muted', 'Thinking…');
-  const turn = await assistant.send(message);
-  waiting.remove();
-  chatSend.disabled = false;
+  let turn;
+  try {
+    turn = await assistant.send(message);
+  } catch {
+    turn = { error: 'Something went wrong. Nothing was changed. Try again.' };
+  } finally {
+    waiting.remove();
+    chatSend.disabled = false;
+  }
   if (turn.error) {
     showChatError(turn.error);
     return;

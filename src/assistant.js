@@ -10,6 +10,7 @@ const SETTINGS_MODEL = 'kitchen.settings.geminiModel';
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_ROUNDS = 6; // tool calls Gemini may make for one message
+const TIMEOUT_MS = 45000; // the longest one message may take, all tool calls included
 
 export function createSettings(storage) {
   const read = (k) => (storage.getItem(k) ?? '').trim();
@@ -41,8 +42,9 @@ unit('count', 1, '', '', 'pc', 'pcs', 'piece', 'pieces', 'x');
 const singular = (word) => word.replace(/(es|s)$/, '');
 
 // What a unit measures. A word that names the item itself ("6 eggs" of Eggs) is a count.
-function unitInfo(text, itemName) {
-  const u = String(text ?? '').trim().toLowerCase().replace(/\.$/, '');
+function unitInfo(value, itemName) {
+  const text = String(value ?? '');
+  const u = text.trim().toLowerCase().replace(/\.$/, '');
   if (u in UNITS) return UNITS[u];
   const item = String(itemName ?? '').trim().toLowerCase();
   if (item && (u === item || singular(u) === singular(item))) return { kind: 'count', factor: 1, show: text.trim() };
@@ -192,15 +194,26 @@ const TOOLS = [{
   ],
 }];
 
-function failure(status, model) {
-  if (status === 400 || status === 401 || status === 403) return "Gemini didn't accept the key. Check it in Settings.";
+// Gemini's own reason, e.g. { error: { message: 'API key not valid...' } }.
+async function reasonFrom(response) {
+  try {
+    return String((await response.json())?.error?.message ?? '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function failure(status, model, reason) {
+  const keyProblem = status === 401 || status === 403 || /api.?key/i.test(reason);
+  if (keyProblem) return "Gemini didn't accept the key. Check it in Settings.";
+  if (status === 400) return `Gemini refused the request${reason ? `: ${reason}` : '.'}`;
   if (status === 404) return `Gemini doesn't have the model "${model}". Check the model in Settings.`;
   if (status === 429) return 'Gemini is busy or the key is over its limit. Try again in a minute.';
   return `Gemini had a problem (error ${status}). Try again.`;
 }
 
 // fetch is passed in so tests can stand in for Gemini.
-export function createAssistant({ store, settings, fetch = globalThis.fetch.bind(globalThis) }) {
+export function createAssistant({ store, settings, fetch = globalThis.fetch.bind(globalThis), timeoutMs = TIMEOUT_MS }) {
   let contents = []; // the conversation so far, in Gemini's format
   let note = '';     // what happened on the approval screen, told to Gemini with the next message
 
@@ -212,7 +225,23 @@ export function createAssistant({ store, settings, fetch = globalThis.fetch.bind
     },
   };
 
+  // Always finishes with a reply or an error, so the screen never stays on "Thinking…".
   async function send(message) {
+    const saved = contents;
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), timeoutMs);
+    try {
+      return await talk(message, timeout.signal);
+    } catch (error) {
+      contents = saved;
+      if (timeout.signal.aborted) return { error: 'Gemini took too long to answer. Nothing was changed. Try again.', proposal: null };
+      return { error: 'Something went wrong talking to Gemini. Nothing was changed. Try again.', proposal: null };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function talk(message, signal) {
     const text = String(message ?? '').trim();
     if (!text) return { error: 'Type what you cooked first.', proposal: null };
     const key = settings.getKey();
@@ -230,14 +259,16 @@ export function createAssistant({ store, settings, fetch = globalThis.fetch.bind
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, tools: TOOLS }),
+          signal,
         });
-      } catch {
+      } catch (error) {
+        if (signal.aborted) throw error;
         contents = saved;
         return { error: 'The assistant needs an internet connection. The rest of the app works offline.', proposal: null };
       }
       if (!response.ok) {
         contents = saved;
-        return { error: failure(response.status, model), proposal: null };
+        return { error: failure(response.status, model, await reasonFrom(response)), proposal: null };
       }
 
       let content;
