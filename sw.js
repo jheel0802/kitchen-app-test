@@ -4,7 +4,7 @@
 // When you change any file in FILES, bump VERSION (CLAUDE.md rule 7).
 // The new version installs on the next online visit, and the old copy
 // is removed only after the new one is fully saved.
-const VERSION = 'kitchen-v5';
+const VERSION = 'kitchen-v6';
 
 const FILES = [
   './',

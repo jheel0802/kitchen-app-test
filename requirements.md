@@ -80,6 +80,8 @@ The Pantry tab has a **Scan pantry** button. The user takes a photo of a shelf o
 - **Wrong input:** Tap Cancel on the approval screen. Nothing changes.
 - **Wrong input:** Clear the name of a ticked item, or give two ticked items the same name (such as "Milk" and "milk"), and tap Approve. The app refuses, says why, and saves nothing. The screen stays open to fix it.
 - **Wrong input:** Rename a new item to "rice" while "Rice" is in the pantry. On Approve, Rice's quantity is replaced; no duplicate is added.
+- **Should work:** Scan a photo of a full cupboard that takes Gemini more than 45 seconds. The app keeps waiting, up to 90 seconds, and says it is still looking after a while. The Assistant keeps its own 45 second limit.
+- **Wrong input:** Gemini takes longer than 90 seconds. The app stops waiting, says Gemini took too long, and changes nothing.
 - **Wrong input:** Scan with no key, or offline. The app says it needs a key in Settings, or an internet connection, and changes nothing. The rest of the app works as before.
 - **Wrong input:** Scan a photo with no food in it, or Gemini gives an answer the app can't read. The app says so and changes nothing.
 - **Wrong input:** The pantry changes (say on another tab) between showing the screen and tapping Approve, so an item's quantity is no longer what was shown. Nothing is saved and the app asks to scan again.

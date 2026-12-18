@@ -1,10 +1,13 @@
 // Scan the pantry from a photo (requirements.md §10). The photo is shrunk in the
 // browser, sent once to Gemini, and then dropped: it is never saved anywhere.
 // Gemini only lists what it sees; the user approves every change on screen.
-import { API, TIMEOUT_MS, reasonFrom, failure } from './assistant.js';
+import { API, reasonFrom, failure } from './assistant.js';
 import { normalize } from './collection.js';
 
 export const MAX_SIDE = 1024;
+// Looking at a photo of a full shelf takes Gemini longer than a chat message,
+// so a scan gets its own, longer limit.
+export const SCAN_TIMEOUT_MS = 90000;
 const MAX_ITEMS = 60;
 
 // The size to shrink a photo to: longest side at most `max`, same shape, never bigger.
@@ -161,7 +164,7 @@ export function applyScan(store, rows) {
 }
 
 // fetch is passed in so tests can stand in for Gemini.
-export function createScanner({ store, settings, fetch = globalThis.fetch.bind(globalThis), timeoutMs = TIMEOUT_MS }) {
+export function createScanner({ store, settings, fetch = globalThis.fetch.bind(globalThis), timeoutMs = SCAN_TIMEOUT_MS }) {
   // photo: { mimeType, data } from shrinkPhoto. Returns { rows } or { error }.
   async function scan(photo) {
     if (!photo?.data) return { error: 'Pick a photo first.' };

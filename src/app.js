@@ -481,6 +481,7 @@ scanFile.addEventListener('change', async () => {
   if (!file) return;
   scanButton.disabled = true;
   showScanMessage(scanStatus, 'Looking at the photo…');
+  const slow = setTimeout(() => showScanMessage(scanStatus, 'Still looking… a full shelf can take up to a minute.'), 20000);
   let result;
   try {
     let photo;
@@ -493,6 +494,7 @@ scanFile.addEventListener('change', async () => {
   } catch {
     result = { error: 'Something went wrong. Nothing was changed. Try again.' };
   } finally {
+    clearTimeout(slow);
     showScanMessage(scanStatus, '');
     scanButton.disabled = false;
   }
