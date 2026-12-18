@@ -25,6 +25,8 @@
       <button type="button" role="tab" data-tab="pantry" aria-selected="false">Pantry</button>
       <button type="button" role="tab" data-tab="shopping" aria-selected="false">Shopping</button>
       <button type="button" role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
+      <button type="button" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+      <button type="button" role="tab" data-tab="backup" aria-selected="false">Backup</button>
     </nav>
   </header>
   <main>
@@ -57,6 +59,26 @@
 
     <section id="pantry" class="tab-panel" aria-labelledby="pantry-heading" hidden>
       <h2 id="pantry-heading">Pantry</h2>
+      <div class="scan">
+        <div class="actions">
+          <button type="button" id="scan-button">Scan pantry</button>
+          <input type="file" id="scan-file" accept="image/*" hidden>
+        </div>
+        <p class="muted">Take or pick a photo of a shelf or fridge. Gemini lists the food it sees, and nothing changes until you approve. The photo is never saved.</p>
+        <p id="scan-status" class="muted" role="status" hidden></p>
+        <p id="scan-error" class="error" role="alert" hidden></p>
+
+        <div id="scan-approval" class="approval" role="dialog" aria-labelledby="scan-approval-heading" hidden>
+          <h3 id="scan-approval-heading">Add these to the pantry?</h3>
+          <p class="muted">Amounts are estimates from the photo. Untick anything you don't want, and fix names or quantities before approving.</p>
+          <ul id="scan-list" class="list scan-list"></ul>
+          <p id="scan-approval-error" class="error" role="alert" hidden></p>
+          <div class="actions">
+            <button type="button" id="scan-approve" class="primary">Approve</button>
+            <button type="button" id="scan-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
       <div id="pantry-list"></div>
     </section>
 
@@ -94,12 +116,12 @@
       </form>
     </section>
 
-    <section id="settings" aria-labelledby="settings-heading">
+    <section id="settings" class="tab-panel" aria-labelledby="settings-heading" hidden>
       <h2 id="settings-heading">Settings</h2>
       <form id="settings-form" novalidate>
         <label>Gemini API key <input name="key" type="password" autocomplete="off" spellcheck="false"></label>
         <label>Gemini model <input name="model" autocomplete="off" spellcheck="false"></label>
-        <p class="muted">The key is kept only in this browser. It is never saved to a file or included in a backup.</p>
+        <p class="muted">The Assistant and Scan pantry use this key. It is kept only in this browser. It is never saved to a file or included in a backup.</p>
         <div class="actions">
           <button type="submit">Save</button>
           <button type="button" id="settings-remove-key" class="danger">Remove key</button>
@@ -108,7 +130,7 @@
       </form>
     </section>
 
-    <section id="backup" aria-labelledby="backup-heading">
+    <section id="backup" class="tab-panel" aria-labelledby="backup-heading" hidden>
       <h2 id="backup-heading">Backup</h2>
       <p class="muted">Export saves all recipes, pantry and shopping items to one file. Import replaces all data with a backup file.</p>
       <div class="actions">

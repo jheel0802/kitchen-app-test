@@ -2,6 +2,7 @@
 import { createStore } from './store.js';
 import { mountItemList } from './item-list.js';
 import { createAssistant, createSettings, DEFAULT_MODEL } from './assistant.js';
+import { createScanner, applyScan, shrinkPhoto, rowStatus } from './scan.js';
 
 const store = createStore(window.localStorage);
 
@@ -392,6 +393,125 @@ document.getElementById('chat-clear').addEventListener('click', () => {
   showApproval(null);
   showChatError('');
   chatLog.replaceChildren();
+});
+
+// Scan the pantry from a photo (requirements.md §10). The photo is shrunk here,
+// sent once to Gemini and dropped; the approval rules live in scan.js.
+const scanner = createScanner({ store, settings });
+const scanButton = document.getElementById('scan-button');
+const scanFile = document.getElementById('scan-file');
+const scanStatus = document.getElementById('scan-status');
+const scanError = document.getElementById('scan-error');
+const scanApproval = document.getElementById('scan-approval');
+const scanList = document.getElementById('scan-list');
+const scanApprovalError = document.getElementById('scan-approval-error');
+let scanRows = null;
+
+function showScanMessage(box, message) {
+  box.textContent = message ?? '';
+  box.hidden = !message;
+}
+
+function scanNote(row) {
+  const status = rowStatus(store, row.name);
+  const amount = row.quantity === row.guess
+    ? (row.guess ? `≈ ${row.guess} (estimate)` : 'amount unknown')
+    : 'your amount';
+  return `${amount} · ${status.text}`;
+}
+
+function scanRowElement(row, index) {
+  const li = document.createElement('li');
+  const tick = document.createElement('label');
+  tick.className = 'tick';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = row.include;
+  box.setAttribute('aria-label', `Include item ${index + 1}`);
+  tick.append(box);
+
+  const fields = document.createElement('div');
+  fields.className = 'fields';
+  const name = document.createElement('input');
+  name.value = row.name;
+  name.autocomplete = 'off';
+  name.setAttribute('aria-label', `Name of item ${index + 1}`);
+  const quantity = document.createElement('input');
+  quantity.value = row.quantity;
+  quantity.autocomplete = 'off';
+  quantity.placeholder = 'e.g. 2 kg';
+  quantity.setAttribute('aria-label', `Quantity of item ${index + 1}`);
+  fields.append(name, quantity);
+
+  const note = document.createElement('p');
+  note.className = 'note';
+  const refresh = () => {
+    note.textContent = scanNote(row);
+    li.classList.toggle('off', !row.include);
+    showScanMessage(scanApprovalError, '');
+  };
+  box.addEventListener('change', () => { row.include = box.checked; refresh(); });
+  name.addEventListener('input', () => { row.name = name.value; refresh(); });
+  quantity.addEventListener('input', () => { row.quantity = quantity.value; refresh(); });
+  refresh();
+
+  li.append(tick, fields, note);
+  return li;
+}
+
+function showScanApproval(rows) {
+  scanRows = rows ? rows.map((r) => ({ ...r, guess: r.quantity })) : null;
+  scanApproval.hidden = !scanRows;
+  scanButton.disabled = Boolean(scanRows);
+  showScanMessage(scanApprovalError, '');
+  scanList.replaceChildren(...(scanRows ?? []).map(scanRowElement));
+  if (scanRows) scanApproval.scrollIntoView({ block: 'nearest' });
+}
+
+scanButton.addEventListener('click', () => {
+  if (scanRows) return; // approve or cancel first
+  showScanMessage(scanError, '');
+  showScanMessage(scanStatus, '');
+  scanFile.click();
+});
+
+scanFile.addEventListener('change', async () => {
+  const file = scanFile.files?.[0];
+  scanFile.value = ''; // lets the same photo be picked again, and lets go of it
+  if (!file) return;
+  scanButton.disabled = true;
+  showScanMessage(scanStatus, 'Looking at the photo…');
+  let result;
+  try {
+    let photo;
+    try {
+      photo = await shrinkPhoto(file);
+    } catch {
+      result = { error: "That photo couldn't be opened. Try another one." };
+    }
+    if (photo) result = await scanner.scan(photo);
+  } catch {
+    result = { error: 'Something went wrong. Nothing was changed. Try again.' };
+  } finally {
+    showScanMessage(scanStatus, '');
+    scanButton.disabled = false;
+  }
+  if (result.error) return showScanMessage(scanError, result.error);
+  showScanApproval(result.rows);
+});
+
+document.getElementById('scan-approve').addEventListener('click', () => {
+  if (!scanRows) return;
+  const result = applyScan(store, scanRows);
+  if (!result.ok) return showScanMessage(scanApprovalError, result.error); // stays open to fix
+  showScanApproval(null);
+  pantryList.render();
+  showScanMessage(scanStatus, 'Pantry updated.');
+});
+
+document.getElementById('scan-cancel').addEventListener('click', () => {
+  showScanApproval(null);
+  showScanMessage(scanStatus, 'Cancelled. Nothing was changed.');
 });
 
 // Settings: the Gemini key and model, saved in this browser only.

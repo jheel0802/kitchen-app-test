@@ -40,17 +40,16 @@ button.danger { color: var(--danger); }
   padding: 0.75rem 0; border-top: 1px solid var(--line);
 }
 .detail { margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.9rem; }
-.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
-.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); }
+.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; padding: 0 0.7rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); }
 .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
 .search { margin: 0 0 0.5rem; }
 .search input { width: 100%; }
 #search-results h3 { font-size: 1rem; margin: 1rem 0 0.25rem; color: var(--muted); }
 #search-results .list li { padding: 0; }
 button.result { width: 100%; text-align: left; border: 0; border-radius: 0; padding: 0.75rem 0; }
-#backup { margin-top: 2rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .share { margin-top: 1rem; }
-#settings { margin-top: 2rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
 .chat { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
 .chat li { padding: 0.55rem 0.75rem; border-radius: 10px; white-space: pre-wrap; max-width: 85%; }
 .chat .user { justify-self: end; background: var(--accent); color: #fff; }
@@ -59,3 +58,12 @@ button.result { width: 100%; text-align: left; border: 0; border-radius: 0; padd
 .approval .list li { padding: 0.5rem 0; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button:disabled { opacity: 0.5; cursor: default; }
+.scan { margin-bottom: 1.25rem; }
+.scan .muted { font-size: 0.9rem; }
+.scan-list li { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.6rem; align-items: center; }
+.scan-list .tick { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.scan-list .tick input { width: 1.3rem; height: 1.3rem; margin: 0; }
+.scan-list .fields { display: grid; grid-template-columns: 2fr 1fr; gap: 0.4rem; }
+.scan-list .fields input { width: 100%; min-width: 0; }
+.scan-list .note { grid-column: 2; margin: 0; font-size: 0.85rem; color: var(--muted); }
+.scan-list li.off .fields, .scan-list li.off .note { opacity: 0.45; }

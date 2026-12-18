@@ -8,9 +8,9 @@
 const SETTINGS_KEY = 'kitchen.settings.geminiKey';
 const SETTINGS_MODEL = 'kitchen.settings.geminiModel';
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
-const API = 'https://generativelanguage.googleapis.com/v1beta/models/';
+export const API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_ROUNDS = 6; // tool calls Gemini may make for one message
-const TIMEOUT_MS = 45000; // the longest one message may take, all tool calls included
+export const TIMEOUT_MS = 45000; // the longest one message may take, all tool calls included
 
 export function createSettings(storage) {
   const read = (k) => (storage.getItem(k) ?? '').trim();
@@ -195,7 +195,7 @@ const TOOLS = [{
 }];
 
 // Gemini's own reason, e.g. { error: { message: 'API key not valid...' } }.
-async function reasonFrom(response) {
+export async function reasonFrom(response) {
   try {
     return String((await response.json())?.error?.message ?? '').trim();
   } catch {
@@ -203,7 +203,7 @@ async function reasonFrom(response) {
   }
 }
 
-function failure(status, model, reason) {
+export function failure(status, model, reason) {
   const keyProblem = status === 401 || status === 403 || /api.?key/i.test(reason);
   if (keyProblem) return "Gemini didn't accept the key. Check it in Settings.";
   if (status === 400) return `Gemini refused the request${reason ? `: ${reason}` : '.'}`;

@@ -4,7 +4,8 @@
 // - every delete asks first
 // Each list is saved as JSON under its own storage key.
 
-const normalize = (value) => String(value ?? '').trim().toLowerCase();
+// Two names are the same if they match ignoring spaces at the ends and upper and lower case.
+export const normalize = (value) => String(value ?? '').trim().toLowerCase();
 
 export function createCollection({ storage, key, field, fields, messages }) {
   const load = () => {

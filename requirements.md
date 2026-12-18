@@ -68,5 +68,24 @@ The app shows every change on an **approval screen**, such as "Eggs: 6 → 4", a
 - **Should work:** With "Pancakes" using "2 eggs, 200 g flour" and the pantry holding "Eggs, 6" and "Flour, 1 kg", say "I made pancakes". The approval screen shows "Eggs: 6 → 4" and "Flour: 1 kg → 800 g". Tap Approve, and the pantry shows "Eggs, 4" and "Flour, 800 g", still there after reopening the app.
 - **Wrong input:** Say "I made pancakes" when the recipe's ingredients give no amount for flour. The app does not guess or change anything. Gemini asks how much flour was used, and the approval screen appears only after the user answers.
 
+## 10. Scan the pantry from a photo
+The Pantry tab has a **Scan pantry** button. The user takes a photo of a shelf or fridge, or picks one from the phone, and Gemini lists the food it sees. It uses the same Gemini key and model as the Assistant (from **Settings**).
+- **The photo is shrunk before it is sent** (longest side at most 1024 pixels, as a JPEG) and **never saved**: not in the app's storage, not in a backup, not in the offline copy. It is sent only to Gemini, along with the key in a request header.
+- **Gemini proposes each food item** it sees with a name, an amount and a unit ("g", "kg", "mL", "L", or none for a count). Every amount is an **estimate**, and the approval screen marks it as one, such as "≈ 1 L (estimate)". Saved quantities are plain, such as "1 L", so the Assistant can still subtract from them.
+- **Every item is shown on an approval screen**, ticked to start with. Each row says whether the item is new or already in the pantry, such as "In the pantry: 2 kg". The user can untick items and edit the name and quantity of each one. **Nothing changes until the user taps Approve.** Cancel changes nothing.
+- On Approve, each ticked item that is not in the pantry is added. A ticked item already in the pantry (names compared ignoring upper and lower case) has its quantity **replaced** by the scanned one, since the photo shows what is there now. If Gemini can't tell an amount, the quantity is left empty for the user to fill in, and an item already in the pantry keeps its quantity. Unticked items are left out.
+- The shared rules apply: a ticked item needs a name, and two ticked items cannot have the same name. The whole list is checked before anything is saved, so one bad row saves nothing.
+- **Should work:** With "Rice, 2 kg" in the pantry, scan a photo showing milk, eggs and rice. The approval screen shows "Milk ≈ 1 L (new)", "Eggs ≈ 6 (new)" and "Rice ≈ 1 kg (in the pantry: 2 kg)", all ticked and marked as estimates. Nothing in the pantry has changed yet. Tap Approve, and the pantry shows "Rice, 1 kg", "Milk, 1 L" and "Eggs, 6", still there after reopening the app. The photo is not stored anywhere.
+- **Should work:** On the same screen, untick Eggs, change Milk's quantity to "2 L", and tap Approve. The pantry gets "Milk, 2 L" and "Rice, 1 kg", and no eggs.
+- **Wrong input:** Tap Cancel on the approval screen. Nothing changes.
+- **Wrong input:** Clear the name of a ticked item, or give two ticked items the same name (such as "Milk" and "milk"), and tap Approve. The app refuses, says why, and saves nothing. The screen stays open to fix it.
+- **Wrong input:** Rename a new item to "rice" while "Rice" is in the pantry. On Approve, Rice's quantity is replaced; no duplicate is added.
+- **Wrong input:** Scan with no key, or offline. The app says it needs a key in Settings, or an internet connection, and changes nothing. The rest of the app works as before.
+- **Wrong input:** Scan a photo with no food in it, or Gemini gives an answer the app can't read. The app says so and changes nothing.
+- **Wrong input:** The pantry changes (say on another tab) between showing the screen and tapping Approve, so an item's quantity is no longer what was shown. Nothing is saved and the app asks to scan again.
+
+## 11. Screens
+The app has six tabs: **Recipes, Pantry, Shopping, Assistant, Settings and Backup**. Settings holds the Gemini key and model. Backup holds Export and Import. Each shows only when its tab is picked, like the others, and the tab bar scrolls sideways if it does not fit the screen.
+
 ## Later
 - Search recipe ingredients too, so searching "eggs" finds recipes that use eggs.
