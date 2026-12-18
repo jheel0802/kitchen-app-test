@@ -13,7 +13,7 @@ function showTab(name) {
 for (const tab of tabs) tab.addEventListener('click', () => showTab(tab.dataset.tab));
 
 const pantryList = mountItemList(document.getElementById('pantry-list'), store.pantry, { label: 'pantry' });
-mountItemList(document.getElementById('shopping-list'), store.shopping, {
+const shoppingList = mountItemList(document.getElementById('shopping-list'), store.shopping, {
   label: 'shopping',
   action: {
     label: 'Bought',
@@ -182,4 +182,68 @@ searchInput.addEventListener('input', () => showSearch());
 document.getElementById('search-form').addEventListener('submit', (event) => {
   event.preventDefault();
   showSearch(true);
+});
+
+// Backup: export to a file, import from one. The checks live in store.importData.
+const backupMessage = document.getElementById('backup-message');
+const importFile = document.getElementById('import-file');
+
+function showBackupMessage(message, isError = false) {
+  backupMessage.textContent = message ?? '';
+  backupMessage.className = isError ? 'error' : 'muted';
+  backupMessage.hidden = !message;
+}
+
+document.getElementById('export-button').addEventListener('click', async () => {
+  showBackupMessage('');
+  const name = `kitchen-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const blob = new Blob([store.exportData()], { type: 'application/json' });
+  const file = new File([blob], name, { type: 'application/json' });
+
+  // In an iPhone home-screen app a download link can do nothing, so prefer the share sheet.
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Kitchen backup' });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return; // the user closed the share sheet
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.getElementById('import-button').addEventListener('click', () => {
+  showBackupMessage('');
+  importFile.click();
+});
+
+importFile.addEventListener('change', async () => {
+  const file = importFile.files?.[0];
+  importFile.value = ''; // lets the same file be picked again
+  if (!file) return;
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    showBackupMessage("That file couldn't be read. Nothing was changed.", true);
+    return;
+  }
+  const result = store.importData(text, (msg) => window.confirm(msg));
+  if (!result.ok) {
+    if (!result.cancelled) showBackupMessage(result.error, true);
+    return;
+  }
+  leaveSearch(currentTab);
+  resetForm();
+  render();
+  pantryList.render();
+  shoppingList.render();
+  showBackupMessage('Backup imported.');
 });

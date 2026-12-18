@@ -62,6 +62,36 @@ export function createCollection({ storage, key, field, fields, messages }) {
       return { ok: true, item: { ...next } };
     },
 
+    // Checks a whole list (e.g. from a backup) against the same rules, without saving.
+    // Returns { ok: true, items } with cleaned copies, or { ok: false, error }.
+    check(entries) {
+      if (!Array.isArray(entries)) return fail('The list is missing.');
+      const out = [];
+      const ids = new Set();
+      const names = new Set();
+      for (const entry of entries) {
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return fail('An entry is not valid.');
+        if (typeof entry.id !== 'string' || !entry.id || ids.has(entry.id)) return fail('An entry has a missing or repeated id.');
+        for (const f of fields) {
+          if (entry[f] !== undefined && entry[f] !== null && typeof entry[f] !== 'string') return fail('An entry is not valid.');
+        }
+        const data = clean(entry);
+        if (!data[field]) return fail(messages.empty);
+        const name = normalize(data[field]);
+        if (names.has(name)) return fail(messages.duplicate);
+        ids.add(entry.id);
+        names.add(name);
+        out.push({ id: entry.id, ...data });
+      }
+      return { ok: true, items: out };
+    },
+
+    // Replaces the whole list. Only call with the items from a passing check().
+    replaceAll(checked) {
+      items = checked.map((i) => ({ ...i }));
+      save();
+    },
+
     remove(id, confirm) {
       const item = items.find((i) => i.id === id);
       if (!item) return fail(messages.notFound ?? 'Not found.');

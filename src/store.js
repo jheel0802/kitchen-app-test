@@ -68,5 +68,51 @@ export function createStore(storage) {
     return { ...result, message: total ? null : 'No results found' };
   }
 
-  return { recipes, pantry, shopping, moveToPantry, search };
+  // Backup: one file with every list. Import replaces all data, but only after
+  // the whole file has been checked and the user has confirmed.
+  const BACKUP_APP = 'kitchen';
+  const BACKUP_VERSION = 1;
+  const lists = { recipes, pantry, shopping };
+
+  function exportData() {
+    return JSON.stringify({
+      app: BACKUP_APP,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      recipes: recipes.list(),
+      pantry: pantry.list(),
+      shopping: shopping.list(),
+    }, null, 2);
+  }
+
+  function importData(text, confirm) {
+    const invalid = (detail) => ({
+      ok: false,
+      error: `This file isn't a valid Kitchen backup${detail ? ` (${detail.replace(/\.$/, '')})` : ''}. Nothing was changed.`,
+    });
+
+    let data;
+    try {
+      data = JSON.parse(String(text ?? ''));
+    } catch {
+      return invalid();
+    }
+    if (!data || typeof data !== 'object' || data.app !== BACKUP_APP) return invalid();
+    if (data.version !== BACKUP_VERSION) return invalid('unsupported version');
+
+    const checked = {};
+    for (const [name, collection] of Object.entries(lists)) {
+      const result = collection.check(data[name]);
+      if (!result.ok) return invalid(`${name}: ${result.error}`);
+      checked[name] = result.items;
+    }
+
+    if (!confirm('This will replace all your data. Continue?')) {
+      return { ok: false, error: 'Cancelled.', cancelled: true };
+    }
+    for (const [name, collection] of Object.entries(lists)) collection.replaceAll(checked[name]);
+    return { ok: true };
+  }
+
+  return { recipes, pantry, shopping, moveToPantry, search, exportData, importData };
 }

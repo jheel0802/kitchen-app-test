@@ -57,6 +57,16 @@
       <h2 id="shopping-heading">Shopping</h2>
       <div id="shopping-list"></div>
     </section>
+    <section id="backup" aria-labelledby="backup-heading">
+      <h2 id="backup-heading">Backup</h2>
+      <p class="muted">Export saves all recipes, pantry and shopping items to one file. Import replaces all data with a backup file.</p>
+      <div class="actions">
+        <button type="button" id="export-button">Export</button>
+        <button type="button" id="import-button">Import</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+      <p id="backup-message" role="status" hidden></p>
+    </section>
   </main>
   <script type="module" src="./src/app.js"></script>
 </body>
