@@ -1,0 +1,10 @@
+{
+  "name": "kitchen-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx -y http-server -p 8080 -c-1 ."
+  }
+}
