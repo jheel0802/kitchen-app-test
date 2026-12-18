@@ -114,5 +114,16 @@ export function createStore(storage) {
     return { ok: true };
   }
 
-  return { recipes, pantry, shopping, moveToPantry, search, exportData, importData };
+  // Share: the shopping list as plain text, for a .txt download or the clipboard.
+  // Read only; the list is never changed.
+  function shoppingText(now = new Date()) {
+    const items = shopping.list();
+    if (!items.length) return { ok: false, error: 'The shopping list is empty.' };
+    const lines = items.map((i) => `- ${i.name}${i.quantity ? `, ${i.quantity}` : ''}`);
+    const pad = (n) => String(n).padStart(2, '0');
+    const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return { ok: true, text: `Shopping list\n${lines.join('\n')}\n`, fileName: `shopping-list-${date}.txt` };
+  }
+
+  return { recipes, pantry, shopping, moveToPantry, search, exportData, importData, shoppingText };
 }

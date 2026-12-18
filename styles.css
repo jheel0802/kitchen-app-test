@@ -49,3 +49,4 @@ button.danger { color: var(--danger); }
 #search-results .list li { padding: 0; }
 button.result { width: 100%; text-align: left; border: 0; border-radius: 0; padding: 0.75rem 0; }
 #backup { margin-top: 2rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.share { margin-top: 1rem; }

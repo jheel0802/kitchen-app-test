@@ -52,5 +52,12 @@ Each shopping item has a **Bought** button. It moves the item from the shopping 
 - **Wrong input:** Tap Bought on "milk, 1 L" while "Milk, 2 L" is in the pantry. The app does not add a duplicate. It asks "Milk is already in the pantry (2 L). Change its quantity to 1 L?". If confirmed, the pantry shows "Milk, 1 L" and "milk" leaves the shopping list.
 - **Wrong input:** Same as above, but cancel the prompt. Nothing changes on either list.
 
+## 8. Share the shopping list (download or copy)
+The shopping list has a **Download** button that saves it as a text file and a **Copy** button that puts the same text on the clipboard, ready to paste into a message or a notes app. The text starts with the line "Shopping list", then has one line per item in the order shown, written as "- Milk, 1 L", or "- Salt" when there is no quantity. Neither button changes the list, and both work offline.
+- **Should work:** With "Milk, 1 L" and "Salt" on the shopping list, tap Download. A file named like `shopping-list-2026-12-18.txt` is saved, containing "Shopping list", "- Milk, 1 L" and "- Salt" on separate lines. The shopping list is unchanged.
+- **Should work:** With the same list, tap Copy. The app says "Copied", and pasting gives the same text as the file.
+- **Wrong input:** Tap Download or Copy while the shopping list is empty. Nothing is saved or copied, and the app says the shopping list is empty.
+- **Wrong input:** Tap Copy when the browser does not allow clipboard access. The app says it couldn't copy and suggests Download instead. The list is unchanged.
+
 ## Later
 - Search recipe ingredients too, so searching "eggs" finds recipes that use eggs.

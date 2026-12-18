@@ -194,16 +194,15 @@ function showBackupMessage(message, isError = false) {
   backupMessage.hidden = !message;
 }
 
-document.getElementById('export-button').addEventListener('click', async () => {
-  showBackupMessage('');
-  const name = `kitchen-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  const blob = new Blob([store.exportData()], { type: 'application/json' });
-  const file = new File([blob], name, { type: 'application/json' });
+// Saves text as a file. Used by backup export and the shopping list download.
+async function saveFile(name, text, type, title) {
+  const blob = new Blob([text], { type });
+  const file = new File([blob], name, { type });
 
   // In an iPhone home-screen app a download link can do nothing, so prefer the share sheet.
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'Kitchen backup' });
+      await navigator.share({ files: [file], title });
       return;
     } catch (error) {
       if (error.name === 'AbortError') return; // the user closed the share sheet
@@ -217,6 +216,12 @@ document.getElementById('export-button').addEventListener('click', async () => {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById('export-button').addEventListener('click', async () => {
+  showBackupMessage('');
+  const name = `kitchen-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  await saveFile(name, store.exportData(), 'application/json', 'Kitchen backup');
 });
 
 document.getElementById('import-button').addEventListener('click', () => {
@@ -252,3 +257,52 @@ importFile.addEventListener('change', async () => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+// Share the shopping list (requirements.md §8). The text comes from store.shoppingText.
+const shareMessage = document.getElementById('shopping-share-message');
+
+function showShareMessage(message, isError = false) {
+  shareMessage.textContent = message ?? '';
+  shareMessage.className = isError ? 'error' : 'muted';
+  shareMessage.hidden = !message;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fall through to the older way
+    }
+  }
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.position = 'fixed';
+  box.style.opacity = '0';
+  document.body.append(box);
+  box.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  box.remove();
+  return copied;
+}
+
+document.getElementById('shopping-download').addEventListener('click', async () => {
+  const result = store.shoppingText();
+  if (!result.ok) return showShareMessage(result.error, true);
+  showShareMessage('');
+  await saveFile(result.fileName, result.text, 'text/plain', 'Shopping list');
+});
+
+document.getElementById('shopping-copy').addEventListener('click', async () => {
+  const result = store.shoppingText();
+  if (!result.ok) return showShareMessage(result.error, true);
+  if (await copyText(result.text)) showShareMessage('Copied');
+  else showShareMessage("Couldn't copy the list. Try Download instead.", true);
+});
