@@ -13,6 +13,7 @@ Each recipe has a **title (required)** and optional **ingredients, steps, servin
 - **Wrong input:** Save a recipe with an empty title, or a title of only spaces. The app refuses to save and says a title is needed.
 - **Wrong input:** Add a recipe titled "pancakes" while "Pancakes" already exists, or rename another recipe to "Pancakes". The app refuses and says a recipe with that title already exists.
 - **Wrong input:** Delete a recipe and cancel the prompt. The recipe stays.
+- **Wrong input:** Save a recipe with servings "lots", "0" or "-3". The app refuses to save and says servings must be a number above 0. Servings can be left empty, and a number like "4" or "1.5" is accepted.
 
 ## 2. Pantry list (add, edit, delete)
 Each item has a **name (required)** and an optional **quantity**.
@@ -89,6 +90,29 @@ The Pantry tab has a **Scan pantry** button. The user takes a photo of a shelf o
 
 ## 11. Screens
 The app has six tabs: **Recipes, Pantry, Shopping, Assistant, Settings and Backup**. Settings holds the Gemini key and model. Backup holds Export and Import. Each shows only when its tab is picked, like the others, and the tab bar scrolls sideways if it does not fit the screen.
+
+## Bugs
+Found with the Playwright checklist run at phone size (390×844) on 2026-12-18. Screenshots are in `bug-screenshots/`.
+
+### Bug 1: Two open tabs lose each other's changes
+- **Did:** Opened the app in two tabs. Added "Made in tab A" in the first tab, then "Made in tab B" in the second.
+- **Expected:** Both recipes are saved. A change made in one tab is never wiped by a change made in another.
+- **Got:** Only "Made in tab B" was kept. Each tab saves its own old copy of the whole list, so the last tab to save wipes the other's changes. This affects recipes, pantry and shopping.
+
+### Bug 2: Scan overwrites a pantry change made in another tab
+- **Did:** With "Rice, 2 kg" in the pantry, scanned a photo showing rice. While the approval screen was open, changed Rice to 5 kg in a second tab, then tapped Approve in the first tab.
+- **Expected:** Nothing is saved, and the app asks to scan again (§10).
+- **Got:** No message. Rice became 1 kg, and the 5 kg change was lost.
+
+### Bug 3: Long words push the page wider than the phone screen
+- **Did:** Added a pantry item named "Supercalifragilisticexpialidociousflourmixture", and a recipe with a long web link in its notes.
+- **Expected:** Long text wraps to fit the screen, and every button stays on screen.
+- **Got:** The page scrolls sideways (526 px wide on a 390 px screen for the pantry name). The item's Edit and Delete buttons are pushed off the screen. A 500-character title made the page 3,210 px wide.
+
+### Bug 4: Servings accepts text that is not a number
+- **Did:** Saved a recipe with servings "lots", and another with servings "-3".
+- **Expected:** The app refuses and says servings must be a number above 0 (§1).
+- **Got:** Both were saved with no message. The Assistant then can't scale that recipe by servings cooked.
 
 ## Later
 - Search recipe ingredients too, so searching "eggs" finds recipes that use eggs.
