@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+body { margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow-wrap: break-word; }
 header, main { max-width: 40rem; margin: 0 auto; padding: 0 1rem; }
 h1 { font-size: 1.5rem; margin: 1rem 0 0.5rem; }
 h2 { font-size: 1.2rem; }
@@ -39,6 +39,8 @@ button.danger { color: var(--danger); }
   display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;
   padding: 0.75rem 0; border-top: 1px solid var(--line);
 }
+.list li > :first-child { min-width: 0; } /* lets long words wrap (Bug 3) */
+.list li > .actions { flex: none; }
 .detail { margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.9rem; }
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -50,7 +52,7 @@ button.danger { color: var(--danger); }
 #search-results .list li { padding: 0; }
 button.result { width: 100%; text-align: left; border: 0; border-radius: 0; padding: 0.75rem 0; }
 .share { margin-top: 1rem; }
-.chat { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+.chat { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .chat li { padding: 0.55rem 0.75rem; border-radius: 10px; white-space: pre-wrap; max-width: 85%; }
 .chat .user { justify-self: end; background: var(--accent); color: #fff; }
 .chat .assistant { justify-self: start; border: 1px solid var(--line); }
