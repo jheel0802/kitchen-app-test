@@ -16,7 +16,10 @@ export function createCollection({ storage, key, field, fields, messages }) {
       return [];
     }
   };
+  // Read again before every use, so a change saved by another tab is never
+  // overwritten by this tab's older copy (requirements.md Bug 1).
   let items = load();
+  const fresh = () => { items = load(); };
   const save = () => storage.setItem(key, JSON.stringify(items));
 
   // Keep only known fields, as trimmed strings.
@@ -34,20 +37,23 @@ export function createCollection({ storage, key, field, fields, messages }) {
   const fail = (error, extra = {}) => ({ ok: false, error, ...extra });
 
   return {
-    list: () => items.map((i) => ({ ...i })),
+    list: () => { fresh(); return items.map((i) => ({ ...i })); },
 
     get: (id) => {
+      fresh();
       const item = items.find((i) => i.id === id);
       return item ? { ...item } : undefined;
     },
 
     // Finds an entry by name with the same rule as the duplicate check (ignoring case).
     find: (name) => {
+      fresh();
       const item = findByName(name);
       return item ? { ...item } : undefined;
     },
 
     add(input = {}) {
+      fresh();
       const data = clean(input);
       if (!data[field]) return fail(messages.empty);
       const existing = findByName(data[field]);
@@ -59,6 +65,7 @@ export function createCollection({ storage, key, field, fields, messages }) {
     },
 
     update(id, patch = {}) {
+      fresh();
       const index = items.findIndex((i) => i.id === id);
       if (index === -1) return fail(messages.notFound ?? 'Not found.');
       const next = { ...items[index], ...clean(patch), id };
@@ -100,6 +107,7 @@ export function createCollection({ storage, key, field, fields, messages }) {
     },
 
     remove(id, confirm) {
+      fresh();
       const item = items.find((i) => i.id === id);
       if (!item) return fail(messages.notFound ?? 'Not found.');
       if (!confirm(`Delete ${item[field]}?`)) return fail('Cancelled.', { cancelled: true });
