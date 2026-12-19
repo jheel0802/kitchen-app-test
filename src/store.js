@@ -12,6 +12,9 @@ export function createStore(storage) {
       duplicate: 'A recipe with that title already exists.',
       notFound: 'That recipe no longer exists.',
     },
+    // Servings is optional, but when given it is a number above 0, like "4" or "1.5".
+    validate: ({ servings }) => (servings && !(/^\d+(?:[.,]\d+)?$/.test(servings) && Number(servings.replace(',', '.')) > 0)
+      ? 'Servings must be a number above 0.' : null),
   });
 
   // Pantry and shopping are both name + quantity lists with the same rules.

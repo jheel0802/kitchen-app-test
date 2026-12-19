@@ -7,7 +7,8 @@
 // Two names are the same if they match ignoring spaces at the ends and upper and lower case.
 export const normalize = (value) => String(value ?? '').trim().toLowerCase();
 
-export function createCollection({ storage, key, field, fields, messages }) {
+// validate (optional): (cleaned entry) => an error message, or nothing if it is fine.
+export function createCollection({ storage, key, field, fields, messages, validate = () => null }) {
   const load = () => {
     try {
       const parsed = JSON.parse(storage.getItem(key) ?? '[]');
@@ -56,6 +57,8 @@ export function createCollection({ storage, key, field, fields, messages }) {
       fresh();
       const data = clean(input);
       if (!data[field]) return fail(messages.empty);
+      const invalid = validate(data);
+      if (invalid) return fail(invalid);
       const existing = findByName(data[field]);
       if (existing) return fail(messages.duplicate, { existing: { ...existing } });
       const item = { id: crypto.randomUUID(), ...data };
@@ -70,6 +73,8 @@ export function createCollection({ storage, key, field, fields, messages }) {
       if (index === -1) return fail(messages.notFound ?? 'Not found.');
       const next = { ...items[index], ...clean(patch), id };
       if (!next[field]) return fail(messages.empty);
+      const invalid = validate(next);
+      if (invalid) return fail(invalid);
       if (findByName(next[field], id)) return fail(messages.duplicate);
       items[index] = next;
       save();
